@@ -1,5 +1,5 @@
 # Strapi runs in develop mode on purpose: the Content-Type Builder only works there, and that is how editors add fields.
-FROM node:22-alpine
+FROM node:25-alpine
 RUN apk add --no-cache python3 make g++ vips-dev
 WORKDIR /srv/app
 ENV HOME=/tmp NODE_ENV=development
