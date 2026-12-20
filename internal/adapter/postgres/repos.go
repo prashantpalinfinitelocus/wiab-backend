@@ -5,6 +5,7 @@ import (
 	"errors"
 	"time"
 
+	"github.com/google/uuid"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 
@@ -153,6 +154,9 @@ func (r *gameRepo) Create(ctx context.Context, g *domain.GameSession) error {
 }
 
 func (r *gameRepo) GetForUpdate(ctx context.Context, id, userID string) (*domain.GameSession, error) {
+	if uuid.Validate(id) != nil {
+		return nil, domain.NotFound("game") // not a UUID: it can't be a run, and Postgres would reject the cast
+	}
 	var m gameModel
 	err := lockForUpdate(r.db.WithContext(ctx)).Where("id = ? AND user_id = ?", id, userID).Take(&m).Error
 	if err != nil {
