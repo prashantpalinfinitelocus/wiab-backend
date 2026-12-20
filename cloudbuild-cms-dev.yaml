@@ -1,0 +1,64 @@
+# WIAB CMS (Strapi), Dev. Runs on pushes to the dev branch that touch strapi/.
+# Build image -> push to Artifact Registry -> deploy to the existing Cloud Run service.
+#
+# The load balancer sends /strapi/* (admin and API) and /uploads/* (media) to this service. PUBLIC_URL carries the /strapi path,
+# so the admin is built for it and the strip-prefix middleware drops it before Strapi routes a request.
+# Media: the project's mount bucket (private) is mounted on public/uploads, so Strapi's local upload provider stores files there
+# and serves them at https://<host>/uploads/<file>. Nothing is lost when a new revision starts.
+substitutions:
+  _REGION: asia-northeast1
+  _REPO_NAME: tccc-wia-dev-cloud-build-repo
+  _SERVICE: tccc-wia-dev-cloudrun-strapi
+  _SERVICE_ACCOUNT: tccc-wia-dev-cloudrun-sa
+  _WORKER_POOL: tccc-wia-dev-private-workerpool
+  _PUBLIC_URL: https://www.spritewiab-dev.coke2home.com/strapi
+  _MEDIA_BUCKET: tccc-wia-dev-bucket-mount-81839ea8
+
+steps:
+  - id: build-image
+    name: gcr.io/cloud-builders/docker
+    entrypoint: bash
+    args:
+      - -c
+      - |
+        IMG=${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO_NAME}/${_SERVICE}
+        docker pull $$IMG:latest || true
+        docker build -f strapi/Dockerfile.cloudrun --build-arg PUBLIC_URL=${_PUBLIC_URL} --cache-from $$IMG:latest -t $$IMG:$SHORT_SHA -t $$IMG:latest strapi
+        docker push $$IMG:$SHORT_SHA
+        docker push $$IMG:latest
+
+  # Database is the wiab_cms database on the shared Cloud SQL instance, over the Cloud SQL socket (same user as the API).
+  # The node user in the image is uid/gid 1000, so the mount is owned by it.
+  - id: deploy-cloudrun
+    name: gcr.io/google.com/cloudsdktool/cloud-sdk
+    entrypoint: gcloud
+    args:
+      - run
+      - deploy
+      - ${_SERVICE}
+      - --image=${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO_NAME}/${_SERVICE}:$SHORT_SHA
+      - --region=${_REGION}
+      - --port=8080
+      - --execution-environment=gen2
+      - --min-instances=1
+      - --max-instances=2
+      - --concurrency=40
+      - --timeout=300
+      - --cpu=1
+      - --memory=1Gi
+      - --no-cpu-throttling
+      - --service-account=${_SERVICE_ACCOUNT}@$PROJECT_ID.iam.gserviceaccount.com
+      - --add-volume=name=media,type=cloud-storage,bucket=${_MEDIA_BUCKET},mount-options=uid=1000;gid=1000;file-mode=644;dir-mode=755
+      - --add-volume-mount=volume=media,mount-path=/srv/app/public/uploads
+      - --set-env-vars=^@^NODE_ENV=production@DATABASE_NAME=wiab_cms@PUBLIC_URL=${_PUBLIC_URL}
+      - --set-secrets=DATABASE_HOST=DB_HOST:latest,DATABASE_USERNAME=DB_USER:latest,DATABASE_PASSWORD=DB_PASSWORD:latest,APP_KEYS=CMS_APP_KEYS:latest,API_TOKEN_SALT=CMS_API_TOKEN_SALT:latest,ADMIN_JWT_SECRET=CMS_ADMIN_JWT_SECRET:latest,TRANSFER_TOKEN_SALT=CMS_TRANSFER_TOKEN_SALT:latest,ENCRYPTION_KEY=CMS_ENCRYPTION_KEY:latest,JWT_SECRET=CMS_JWT_SECRET:latest,CMS_ADMIN_EMAIL=CMS_ADMIN_EMAIL:latest,CMS_ADMIN_PASSWORD=CMS_ADMIN_PASSWORD:latest
+
+images:
+  - ${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO_NAME}/${_SERVICE}:$SHORT_SHA
+  - ${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO_NAME}/${_SERVICE}:latest
+
+timeout: 1800s
+options:
+  logging: CLOUD_LOGGING_ONLY
+  pool:
+    name: projects/$PROJECT_ID/locations/${_REGION}/workerPools/${_WORKER_POOL}

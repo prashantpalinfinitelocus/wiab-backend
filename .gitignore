@@ -1,0 +1,9 @@
+.env
+bin/
+tmp/
+*.log
+.DS_Store
+.claude/
+
+# Local claim uploads (UPLOAD_DIR default)
+/data/

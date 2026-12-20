@@ -1,0 +1,57 @@
+# WIAB backend, Dev. Runs on pushes to the dev branch.
+# Build image -> push to Artifact Registry -> deploy to the existing Cloud Run service.
+substitutions:
+  _REGION: asia-northeast1
+  _REPO_NAME: tccc-wia-dev-cloud-build-repo
+  _SERVICE: tccc-wia-dev-cloudrun-backend
+  _SERVICE_ACCOUNT: tccc-wia-dev-cloudrun-sa
+  _WORKER_POOL: tccc-wia-dev-private-workerpool
+
+steps:
+  - id: build-image
+    name: gcr.io/cloud-builders/docker
+    entrypoint: bash
+    args:
+      - -c
+      - |
+        IMG=${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO_NAME}/${_SERVICE}
+        docker pull $$IMG:latest || true
+        docker build --cache-from $$IMG:latest -t $$IMG:$SHORT_SHA -t $$IMG:latest .
+        docker push $$IMG:$SHORT_SHA
+        docker push $$IMG:latest
+
+  # Config comes from Secret Manager in this project. OTPs go out by SMS through Infobip with Sprite Joke in a Bottle's
+  # credentials (INFOBIP_BASE_URL and INFOBIP_API_KEY, copied from JIAB's project) and its DLT OTP template, sender and
+  # entity (the config defaults). QA bypass numbers still log in with a fixed OTP and get no SMS (APP_ENV is staging). The database is the wiab database on the shared Cloud SQL instance, over the Cloud SQL socket.
+  # The frontend calls this service from its own server, so browsers never need CORS.
+  - id: deploy-cloudrun
+    name: gcr.io/google.com/cloudsdktool/cloud-sdk
+    entrypoint: gcloud
+    args:
+      - run
+      - deploy
+      - ${_SERVICE}
+      - --image=${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO_NAME}/${_SERVICE}:$SHORT_SHA
+      - --region=${_REGION}
+      - --port=8080
+      - --execution-environment=gen2
+      - --min-instances=1
+      - --max-instances=3
+      - --concurrency=80
+      - --timeout=300
+      - --cpu=1
+      - --memory=512Mi
+      - --no-cpu-throttling
+      - --service-account=${_SERVICE_ACCOUNT}@$PROJECT_ID.iam.gserviceaccount.com
+      - --set-env-vars=^@^API_BASE_PATH=/backend/api/v1@OTP_PROVIDER=infobip@CAPTCHA_PROVIDER=none@RUN_MIGRATIONS=true@LOG_LEVEL=info@UPLOAD_DIR=/data/uploads@PUBLIC_SITE_URL=https://www.spritewiab-dev.coke2home.com
+      - --set-secrets=APP_ENV=APP_ENV:latest,DB_HOST=DB_HOST:latest,DB_PORT=DB_PORT:latest,DB_USER=DB_USER:latest,DB_PASSWORD=DB_PASSWORD:latest,DB_NAME=DB_NAME:latest,DB_SSL=DB_SSL:latest,JWT_SECRET_KEY=JWT_SECRET_KEY:latest,OTP_PEPPER=OTP_PEPPER:latest,GAME_DAY_SECRET=GAME_DAY_SECRET:latest,WA_API_KEY=WA_API_KEY:latest,WA_ACCOUNT_API_KEY=WA_ACCOUNT_API_KEY:latest,ADMIN_API_KEY=ADMIN_API_KEY:latest,INFOBIP_BASE_URL=INFOBIP_BASE_URL:latest,INFOBIP_API_KEY=INFOBIP_API_KEY:latest
+
+images:
+  - ${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO_NAME}/${_SERVICE}:$SHORT_SHA
+  - ${_REGION}-docker.pkg.dev/$PROJECT_ID/${_REPO_NAME}/${_SERVICE}:latest
+
+timeout: 1800s
+options:
+  logging: CLOUD_LOGGING_ONLY
+  pool:
+    name: projects/$PROJECT_ID/locations/${_REGION}/workerPools/${_WORKER_POOL}

@@ -1,0 +1,43 @@
+# Database and API on one host. Copy .env.example to .env first.
+#   docker compose up -d --build      start both
+#   docker compose up -d db           database only (for local `make run`)
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: wiab-db
+    environment:
+      POSTGRES_DB: ${DB_NAME:-wiab}
+      POSTGRES_USER: ${DB_USER:-wiab}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:${DB_HOST_PORT:-5450}:5432"
+    volumes:
+      - wiab_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-wiab} -d ${DB_NAME:-wiab}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  api:
+    build: .
+    container_name: wiab-api
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file: .env
+    environment:
+      PORT: "8080"
+      DB_HOST: db
+      DB_PORT: "5432"
+      UPLOAD_DIR: /data/uploads
+    volumes:
+      - wiab_uploads:/data/uploads # claim ID photos: private, kept across deploys
+    ports:
+      - "${API_HOST_PORT:-8130}:8080"
+    restart: unless-stopped
+
+volumes:
+  wiab_pgdata:
+  wiab_uploads:

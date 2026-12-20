@@ -1,0 +1,31 @@
+{
+  "name": "wiab-cms",
+  "version": "0.1.0",
+  "private": true,
+  "description": "WIAB CMS: media library for the site's images, audio and video",
+  "scripts": {
+    "build": "strapi build",
+    "develop": "strapi develop",
+    "start": "strapi start",
+    "strapi": "strapi"
+  },
+  "dependencies": {
+    "@strapi-community/strapi-provider-upload-google-cloud-storage": "5.1.0",
+    "@strapi/admin": "5.64.0",
+    "@strapi/plugin-users-permissions": "5.64.0",
+    "@strapi/strapi": "5.64.0",
+    "better-sqlite3": "11.10.0",
+    "pg": "8.13.1",
+    "react": "^18.0.0",
+    "react-dom": "^18.0.0",
+    "react-router-dom": "^6.0.0",
+    "styled-components": "^6.0.0"
+  },
+  "engines": {
+    "node": ">=20.0.0 <=22.x.x",
+    "npm": ">=6.0.0"
+  },
+  "overrides": {
+    "@strapi/admin": "5.64.0"
+  }
+}

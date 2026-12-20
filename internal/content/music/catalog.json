@@ -1,0 +1,407 @@
+{
+	"_about": "Fresh Tap backing music (fresh-tap-music-rules v0.1). Every run picks one active sequence; the lobby preloads the day's pick. S01-S09 are the sequences shared on 16 Dec. S11, S12 and S16 are left out until their tracks (breaking_news, dynamic, dirty_beats) are delivered.",
+	"tracks": [
+		{
+			"id": "hiphop",
+			"file": "hiphop.m4a",
+			"bpm": 96.99,
+			"first_beat_s": 1.272,
+			"loop_start_s": 21.067,
+			"loop_end_s": 80.453,
+			"key": "E minor",
+			"key_offset": -5,
+			"has_vocals": false,
+			"licence_ref": "",
+			"stand_in": "Cut from listening preview S02 0:00-1:45; values measured by analysis. Replace with the licensed instrumental and confirmed data (rules OP-1, OP-3)."
+		},
+		{
+			"id": "sinner_man",
+			"file": "sinner_man.m4a",
+			"bpm": 103.0,
+			"first_beat_s": 0.326,
+			"loop_start_s": 18.967,
+			"loop_end_s": 84.209,
+			"key": "B major",
+			"key_offset": -1,
+			"has_vocals": false,
+			"licence_ref": "",
+			"stand_in": "Cut from listening preview S01 0:00-1:57.5; values measured by analysis. Replace with the licensed instrumental and confirmed data (rules OP-1, OP-3)."
+		},
+		{
+			"id": "rap_beat",
+			"file": "rap_beat.m4a",
+			"bpm": 90.0,
+			"first_beat_s": 0.036,
+			"loop_start_s": 21.369,
+			"loop_end_s": 85.37,
+			"key": "D minor",
+			"key_offset": 5,
+			"has_vocals": false,
+			"licence_ref": "",
+			"stand_in": "Cut from listening preview S04 0:00-1:57.5; values measured by analysis. Replace with the licensed instrumental and confirmed data (rules OP-1, OP-3)."
+		},
+		{
+			"id": "intro",
+			"file": "intro.m4a",
+			"bpm": 120.0,
+			"first_beat_s": 0.034,
+			"loop_start_s": 16.034,
+			"loop_end_s": 80.034,
+			"key": "G major",
+			"key_offset": -5,
+			"has_vocals": false,
+			"licence_ref": "",
+			"stand_in": "Cut from listening preview S08 0:00-1:52; values measured by analysis. Replace with the licensed instrumental and confirmed data (rules OP-1, OP-3)."
+		},
+		{
+			"id": "energy",
+			"file": "energy.m4a",
+			"bpm": 150.02,
+			"first_beat_s": 0.04,
+			"loop_start_s": 12.839,
+			"loop_end_s": 64.034,
+			"key": "A minor",
+			"key_offset": 0,
+			"has_vocals": false,
+			"licence_ref": "",
+			"stand_in": "Cut from listening preview S08 2:00-3:45; values measured by analysis. Replace with the licensed instrumental and confirmed data (rules OP-1, OP-3)."
+		},
+		{
+			"id": "dnb",
+			"file": "dnb.m4a",
+			"bpm": 172.0,
+			"first_beat_s": 0.825,
+			"loop_start_s": 11.988,
+			"loop_end_s": 73.384,
+			"key": "A minor",
+			"key_offset": 0,
+			"has_vocals": false,
+			"licence_ref": "",
+			"stand_in": "Cut from listening preview S03 2:00-4:06; values measured by analysis. Replace with the licensed instrumental and confirmed data (rules OP-1, OP-3)."
+		},
+		{
+			"id": "indie_rock",
+			"file": "indie_rock.m4a",
+			"bpm": 80.51,
+			"first_beat_s": 0.787,
+			"loop_start_s": 24.636,
+			"loop_end_s": 72.333,
+			"key": "C major",
+			"key_offset": 0,
+			"has_vocals": false,
+			"licence_ref": "",
+			"stand_in": "Cut from listening preview S06 0:00-1:52; values measured by analysis. Replace with the licensed instrumental and confirmed data (rules OP-1, OP-3)."
+		}
+	],
+	"sequences": [
+		{
+			"id": "S01",
+			"name": "Festival Build",
+			"active": true,
+			"parts": [
+				{
+					"track": "sinner_man",
+					"from": "0:00"
+				},
+				{
+					"track": "energy",
+					"from": "2:00"
+				}
+			]
+		},
+		{
+			"id": "S02",
+			"name": "Beat to Electro",
+			"active": true,
+			"parts": [
+				{
+					"track": "hiphop",
+					"from": "0:00"
+				},
+				{
+					"track": "energy",
+					"from": "2:00"
+				}
+			]
+		},
+		{
+			"id": "S08",
+			"name": "Warm-up to Peak",
+			"active": true,
+			"parts": [
+				{
+					"track": "intro",
+					"from": "0:00"
+				},
+				{
+					"track": "energy",
+					"from": "2:00"
+				}
+			]
+		},
+		{
+			"id": "S09",
+			"name": "Half-time to Double-time",
+			"active": true,
+			"parts": [
+				{
+					"track": "rap_beat",
+					"from": "0:00"
+				},
+				{
+					"track": "dnb",
+					"from": "2:00"
+				}
+			]
+		},
+		{
+			"id": "T01",
+			"name": "Main Stage",
+			"active": true,
+			"parts": [
+				{
+					"track": "hiphop",
+					"from": "0:00"
+				},
+				{
+					"track": "intro",
+					"from": "2:00"
+				},
+				{
+					"track": "energy",
+					"from": "3:30"
+				}
+			]
+		},
+		{
+			"id": "T02",
+			"name": "Headliner",
+			"active": true,
+			"parts": [
+				{
+					"track": "sinner_man",
+					"from": "0:00"
+				},
+				{
+					"track": "energy",
+					"from": "2:00"
+				},
+				{
+					"track": "dnb",
+					"from": "3:30"
+				}
+			]
+		},
+		{
+			"id": "T05",
+			"name": "Full Climb",
+			"active": true,
+			"parts": [
+				{
+					"track": "hiphop",
+					"from": "0:00"
+				},
+				{
+					"track": "energy",
+					"from": "2:00"
+				},
+				{
+					"track": "dnb",
+					"from": "3:30"
+				}
+			]
+		},
+		{
+			"id": "S03",
+			"name": "Beat to Bass Rush",
+			"active": true,
+			"parts": [
+				{
+					"track": "hiphop",
+					"from": "0:00"
+				},
+				{
+					"track": "dnb",
+					"from": "2:00"
+				}
+			]
+		},
+		{
+			"id": "S04",
+			"name": "Street to Stage",
+			"active": true,
+			"parts": [
+				{
+					"track": "rap_beat",
+					"from": "0:00"
+				},
+				{
+					"track": "intro",
+					"from": "2:00"
+				}
+			]
+		},
+		{
+			"id": "S05",
+			"name": "Groove to Rush",
+			"active": true,
+			"parts": [
+				{
+					"track": "sinner_man",
+					"from": "0:00"
+				},
+				{
+					"track": "dnb",
+					"from": "2:00"
+				}
+			]
+		},
+		{
+			"id": "S06",
+			"name": "Indie Night",
+			"active": true,
+			"parts": [
+				{
+					"track": "indie_rock",
+					"from": "0:00"
+				},
+				{
+					"track": "energy",
+					"from": "2:00"
+				}
+			]
+		},
+		{
+			"id": "S07",
+			"name": "Indie to Bass",
+			"active": true,
+			"parts": [
+				{
+					"track": "indie_rock",
+					"from": "0:00"
+				},
+				{
+					"track": "dnb",
+					"from": "2:00"
+				}
+			]
+		},
+		{
+			"id": "S10",
+			"name": "Easy Start",
+			"active": false,
+			"parts": [
+				{
+					"track": "hiphop",
+					"from": "0:00"
+				},
+				{
+					"track": "intro",
+					"from": "2:00"
+				}
+			]
+		},
+		{
+			"id": "S13",
+			"name": "Rock to Stage",
+			"active": false,
+			"parts": [
+				{
+					"track": "indie_rock",
+					"from": "0:00"
+				},
+				{
+					"track": "intro",
+					"from": "2:00"
+				}
+			]
+		},
+		{
+			"id": "S14",
+			"name": "Groove to Stage",
+			"active": false,
+			"parts": [
+				{
+					"track": "sinner_man",
+					"from": "0:00"
+				},
+				{
+					"track": "intro",
+					"from": "2:00"
+				}
+			]
+		},
+		{
+			"id": "S15",
+			"name": "Rap to Electro",
+			"active": false,
+			"parts": [
+				{
+					"track": "rap_beat",
+					"from": "0:00"
+				},
+				{
+					"track": "energy",
+					"from": "2:00"
+				}
+			]
+		},
+		{
+			"id": "T03",
+			"name": "Street Festival",
+			"active": false,
+			"parts": [
+				{
+					"track": "rap_beat",
+					"from": "0:00"
+				},
+				{
+					"track": "intro",
+					"from": "2:00"
+				},
+				{
+					"track": "dnb",
+					"from": "3:30"
+				}
+			]
+		},
+		{
+			"id": "T04",
+			"name": "Indie Festival",
+			"active": false,
+			"parts": [
+				{
+					"track": "indie_rock",
+					"from": "0:00"
+				},
+				{
+					"track": "intro",
+					"from": "2:00"
+				},
+				{
+					"track": "energy",
+					"from": "3:30"
+				}
+			]
+		},
+		{
+			"id": "T06",
+			"name": "Groove Ladder",
+			"active": false,
+			"parts": [
+				{
+					"track": "sinner_man",
+					"from": "0:00"
+				},
+				{
+					"track": "intro",
+					"from": "2:00"
+				},
+				{
+					"track": "energy",
+					"from": "3:30"
+				}
+			]
+		}
+	]
+}
