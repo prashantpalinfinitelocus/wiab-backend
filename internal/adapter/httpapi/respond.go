@@ -44,7 +44,7 @@ func fail(c *gin.Context, err error) {
 	de := domain.AsError(err)
 	msg := de.Message
 	if de.Kind == domain.KindInternal {
-		slog.ErrorContext(c.Request.Context(), "request failed", "request_id", middleware.RequestID(c), "path", c.FullPath(), "error", err)
+		slog.ErrorContext(c.Request.Context(), "request failed", "request_id", middleware.RequestID(c), "path", domain.LogSafe(c.FullPath()), "error", err)
 		msg = "Something went wrong. Please try again."
 	}
 	c.AbortWithStatusJSON(statusFor(de.Kind), dto.Envelope{Error: &dto.ErrorBody{Code: string(de.Code), Message: msg}})

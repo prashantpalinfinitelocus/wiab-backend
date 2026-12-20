@@ -114,6 +114,10 @@ const maxSourceDigits = 6
 
 // ExtractSourceID is the entry point carried in a pre-filled message (the last well-formed "[WIAB-PACK-01]"), else organic.
 func ExtractSourceID(text string) string {
+	return LogSafe(extractSourceID(text))
+}
+
+func extractSourceID(text string) string {
 	groups := sourceBracket.FindAllStringSubmatch(text, -1)
 	for i := len(groups) - 1; i >= 0; i-- {
 		id := strings.ToUpper(strings.TrimSpace(groups[i][1]))

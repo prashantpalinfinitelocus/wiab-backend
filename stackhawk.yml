@@ -1,0 +1,50 @@
+# StackHawk DAST configuration for the WIAB API (player endpoints).
+# The scan runs against a throwaway stack (see .github/workflows/stackhawk.yml): Postgres plus the API with QA settings.
+#   OTP_PROVIDER=log and OTP_BYPASS give fixed test numbers, so no SMS or partner call is ever made.
+# Local run: docker compose up -d --build db api, then
+#   HAWK_API_KEY=... hawk scan stackhawk.yml
+# Never put real credentials in this file.
+app:
+  applicationId: ${APP_ID:00000000-0000-0000-0000-000000000000}
+  env: ${APP_ENV:Development}
+  # HawkScan builds each request as `host` + the spec's relative operation path and does not apply the spec's own
+  # server base path, so the base path lives in `host`. The spec is the file docs/openapi.yaml in this repository.
+  host: ${APP_HOST:http://localhost:8130/backend/api/v1}
+  openApiConf:
+    filePath: docs/openapi.yaml
+  authentication:
+    usernamePassword:
+      type: JSON
+      loginPath: /backend/api/v1/auth/otp/verify
+      usernameField: mobile
+      passwordField: otp
+      scanUsername: ${SCAN_MOBILE:9999222201}
+      scanPassword: ${SCAN_OTP:808080}
+    loggedInIndicator: ".*200.*"
+    loggedOutIndicator: ".*401.*"
+    tokenExtraction:
+      type: TOKEN_PATH
+      value: "$.data.access_token"
+    tokenAuthorization:
+      type: HEADER
+      value: Authorization
+      tokenType: Bearer
+    testPath:
+      path: /backend/api/v1/me
+      success: ".*200.*"
+hawk:
+  spider:
+    base: false
+  failureThreshold: high
+  # Keep the scan quick: 40 request threads, at most 1 minute per attack plugin and 12 minutes overall.
+  scan:
+    concurrentRequests: 40
+    maxRuleDurationMinutes: 1
+    maxDurationMinutes: 12
+tags:
+  - name: _STACKHAWK_AGENT
+    value: ${HAWK_AGENT:none}
+  - name: _STACKHAWK_GIT_COMMIT_SHA
+    value: ${COMMIT_SHA:none}
+  - name: _STACKHAWK_GIT_BRANCH
+    value: ${BRANCH_NAME:none}

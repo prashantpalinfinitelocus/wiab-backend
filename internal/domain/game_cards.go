@@ -3,7 +3,7 @@ package domain
 import (
 	"crypto/hmac"
 	"crypto/sha256"
-	"math/rand/v2"
+	"math/rand/v2" // nosemgrep: go.lang.security.audit.crypto.math_random.math-random-used -- seeded, replayable gameplay layout, not a secret
 	"slices"
 )
 
@@ -207,7 +207,7 @@ func dealOrder(rng *rand.Rand) []CardKind {
 
 // BuildCardSet deals a run's cards from its seed.
 func BuildCardSet(seed []byte, r GameRules) *CardSet {
-	rng := rand.New(rand.NewChaCha8(sha256.Sum256(seed)))
+	rng := rand.New(rand.NewChaCha8(sha256.Sum256(seed))) // #nosec G404 -- deterministic deal replayed from the run's seed, not a secret // nosemgrep: go.lang.security.audit.crypto.math_random.math-random-used
 	stickers, lanes := shuffled(rng, RuleStickers), shuffled(rng, laneSets)
 	order := dealOrder(rng)
 	cards := make([]Card, len(order))

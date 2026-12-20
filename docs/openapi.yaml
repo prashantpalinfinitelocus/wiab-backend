@@ -1,0 +1,301 @@
+openapi: 3.0.3
+info:
+  title: WIAB API
+  version: "1.0"
+  description: >
+    Sprite Win in a Bottle player API (auth, profile, Fresh Tap game, wins, referrals, awards, partner sign-in).
+    Used as the route list for the StackHawk DAST scan (stackhawk.yml). Paths are relative to API_BASE_PATH
+    (/backend/api/v1). The partner (WhatsApp) and admin routes need their own API keys and are not part of the scan.
+servers:
+  - url: /backend/api/v1
+security:
+  - bearer: []
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    Envelope:
+      type: object
+      properties:
+        success: { type: boolean }
+        data: { type: object, additionalProperties: true }
+        error:
+          type: object
+          properties:
+            code: { type: string }
+            message: { type: string }
+    OTPRequest:
+      type: object
+      required: [mobile]
+      properties:
+        mobile: { type: string, maxLength: 20, example: "9999222201" }
+        captcha_token: { type: string, maxLength: 4096 }
+    OTPVerify:
+      type: object
+      required: [mobile, otp]
+      properties:
+        mobile: { type: string, maxLength: 20, example: "9999222201" }
+        otp: { type: string, minLength: 6, maxLength: 6, pattern: '^[0-9]{6}$', example: "808080" }
+    RefreshRequest:
+      type: object
+      required: [refresh_token]
+      properties:
+        refresh_token: { type: string, maxLength: 200 }
+    SignUpRequest:
+      type: object
+      required: [name, avatar]
+      properties:
+        name: { type: string, maxLength: 80 }
+        email: { type: string, maxLength: 254 }
+        avatar: { type: string, maxLength: 20 }
+        accepted_terms: { type: boolean }
+        invite_code: { type: string, maxLength: 32 }
+    ProfileRequest:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, maxLength: 80 }
+        email: { type: string, maxLength: 254 }
+        avatar: { type: string, maxLength: 20 }
+        city: { type: string, maxLength: 60 }
+        address1: { type: string, maxLength: 120 }
+        address2: { type: string, maxLength: 120 }
+        landmark: { type: string, maxLength: 120 }
+        pincode: { type: string, maxLength: 6 }
+        state: { type: string, maxLength: 120 }
+        date_of_birth: { type: string, maxLength: 10 }
+        gender: { type: string, maxLength: 20 }
+    PreferencesRequest:
+      type: object
+      required: [answers]
+      properties:
+        answers:
+          type: object
+          maxProperties: 10
+          additionalProperties: { type: string }
+    ClaimRequest:
+      type: object
+      properties:
+        name: { type: string }
+        email: { type: string }
+        address1: { type: string }
+        address2: { type: string }
+        landmark: { type: string }
+        pincode: { type: string }
+        city: { type: string }
+        state: { type: string }
+        consent: { type: boolean }
+        id_front: { type: string, description: base64 photo }
+        id_back: { type: string, description: base64 photo }
+    ReferRequest:
+      type: object
+      properties:
+        mobile: { type: string, maxLength: 20 }
+        captcha_token: { type: string, maxLength: 4096 }
+    ApplyInviteRequest:
+      type: object
+      properties:
+        code: { type: string, maxLength: 32 }
+    GameStartRequest:
+      type: object
+      properties:
+        captcha_token: { type: string, maxLength: 4096 }
+    GameSyncRequest:
+      type: object
+      required: [seq]
+      properties:
+        seq: { type: integer, minimum: 1 }
+        taps:
+          type: array
+          maxItems: 24
+          items:
+            type: object
+            required: [b, t]
+            properties:
+              b: { type: string, minLength: 20, maxLength: 20, pattern: '^[0-9a-f]{20}$' }
+              t: { type: integer, minimum: 0, maximum: 600000 }
+  responses:
+    Ok:
+      description: Envelope with the result in data
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Envelope" }
+paths:
+  /auth/otp/request:
+    post:
+      security: []
+      summary: Send a login OTP
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/OTPRequest" } } }
+      responses: { "200": { $ref: "#/components/responses/Ok" } }
+  /auth/otp/verify:
+    post:
+      security: []
+      summary: Verify the OTP and open a session
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/OTPVerify" } } }
+      responses: { "200": { $ref: "#/components/responses/Ok" } }
+  /auth/refresh:
+    post:
+      security: []
+      summary: Exchange a refresh token for a new session
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/RefreshRequest" } } }
+      responses: { "200": { $ref: "#/components/responses/Ok" } }
+  /auth/logout:
+    post:
+      security: []
+      summary: End a session
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/RefreshRequest" } } }
+      responses: { "200": { $ref: "#/components/responses/Ok" } }
+  /auth/guest:
+    post:
+      security: []
+      summary: Guest pass to play without logging in
+      responses: { "200": { $ref: "#/components/responses/Ok" } }
+  /game/config:
+    get:
+      security: []
+      summary: Public game rules
+      responses: { "200": { $ref: "#/components/responses/Ok" } }
+  /leaderboard:
+    get:
+      security: []
+      summary: Leaderboard for a period
+      parameters:
+        - { name: period, in: query, schema: { type: string, example: daily } }
+        - { name: "on", in: query, schema: { type: string, example: "2026-12-19" } }
+      responses: { "200": { $ref: "#/components/responses/Ok" } }
+  /leaderboard/winners:
+    get:
+      security: []
+      summary: Winners of closed periods
+      parameters:
+        - { name: period, in: query, schema: { type: string, example: daily } }
+      responses: { "200": { $ref: "#/components/responses/Ok" } }
+  /me:
+    get:
+      summary: The signed-in player
+      responses: { "200": { $ref: "#/components/responses/Ok" } }
+  /me/signup:
+    post:
+      summary: Finish signing up
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/SignUpRequest" } } }
+      responses: { "200": { $ref: "#/components/responses/Ok" } }
+  /me/profile:
+    put:
+      summary: Update the profile
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/ProfileRequest" } } }
+      responses: { "200": { $ref: "#/components/responses/Ok" } }
+  /me/preferences:
+    put:
+      summary: Save the vibe answers
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/PreferencesRequest" } } }
+      responses: { "200": { $ref: "#/components/responses/Ok" } }
+  /me/wins:
+    get:
+      summary: Points, tiers and recent runs
+      responses: { "200": { $ref: "#/components/responses/Ok" } }
+  /me/awards:
+    get:
+      summary: Awards the player has won
+      responses: { "200": { $ref: "#/components/responses/Ok" } }
+  /me/awards/{id}/claim:
+    post:
+      summary: Claim an award
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/ClaimRequest" } } }
+      responses: { "200": { $ref: "#/components/responses/Ok" } }
+  /referrals:
+    get:
+      summary: Referral code and invited friends
+      responses: { "200": { $ref: "#/components/responses/Ok" } }
+    post:
+      summary: Invite a friend
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/ReferRequest" } } }
+      responses: { "200": { $ref: "#/components/responses/Ok" } }
+  /referrals/apply:
+    post:
+      summary: Apply an invite code
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/ApplyInviteRequest" } } }
+      responses: { "200": { $ref: "#/components/responses/Ok" } }
+  /referrals/seen:
+    post:
+      summary: Mark accepted invites as seen
+      responses: { "200": { $ref: "#/components/responses/Ok" } }
+  /referrals/{id}/remind:
+    post:
+      summary: Remind an invited friend
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses: { "200": { $ref: "#/components/responses/Ok" } }
+  /partners/{partner}/sso:
+    post:
+      summary: Partner sign-in hand-off
+      parameters:
+        - { name: partner, in: path, required: true, schema: { type: string, example: jiab } }
+      responses: { "200": { $ref: "#/components/responses/Ok" } }
+  /game/lobby:
+    get:
+      summary: Today's runs and the game config
+      responses: { "200": { $ref: "#/components/responses/Ok" } }
+  /game/sessions:
+    post:
+      summary: Start a run
+      requestBody:
+        content: { application/json: { schema: { $ref: "#/components/schemas/GameStartRequest" } } }
+      responses: { "200": { $ref: "#/components/responses/Ok" } }
+  /game/sessions/{id}:
+    get:
+      summary: Read a run
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses: { "200": { $ref: "#/components/responses/Ok" } }
+  /game/sessions/{id}/sync:
+    post:
+      summary: Send taps
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/GameSyncRequest" } } }
+      responses: { "200": { $ref: "#/components/responses/Ok" } }
+  /game/sessions/{id}/pause:
+    post:
+      summary: Pause a run
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses: { "200": { $ref: "#/components/responses/Ok" } }
+  /game/sessions/{id}/resume:
+    post:
+      summary: Resume a run
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses: { "200": { $ref: "#/components/responses/Ok" } }
+  /game/sessions/{id}/finish:
+    post:
+      summary: Finish a run
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses: { "200": { $ref: "#/components/responses/Ok" } }

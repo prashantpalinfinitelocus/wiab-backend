@@ -26,7 +26,7 @@ const (
 	guestKey     = "guest"
 )
 
-func RequestID(c *gin.Context) string { return c.GetString(requestIDKey) }
+func RequestID(c *gin.Context) string { return domain.LogSafe(c.GetString(requestIDKey)) }
 
 func UserID(c *gin.Context) string { return c.GetString(userIDKey) }
 
@@ -55,7 +55,7 @@ func AccessLog() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		start := time.Now()
 		c.Next()
-		route := c.FullPath()
+		route := domain.LogSafe(c.FullPath())
 		if route == "" {
 			route = "unmatched"
 		}
@@ -73,7 +73,7 @@ func Recover() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		defer func() {
 			if r := recover(); r != nil {
-				slog.ErrorContext(c.Request.Context(), "panic", "panic", r, "request_id", RequestID(c), "route", c.FullPath())
+				slog.ErrorContext(c.Request.Context(), "panic", "panic", r, "request_id", RequestID(c), "route", domain.LogSafe(c.FullPath()))
 				c.AbortWithStatusJSON(http.StatusInternalServerError, dto.Envelope{Error: &dto.ErrorBody{Code: string(domain.CodeInternal), Message: "Something went wrong. Please try again."}})
 			}
 		}()

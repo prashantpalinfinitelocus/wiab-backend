@@ -181,7 +181,7 @@ func (m Mobile) Masked() string {
 	if len(s) != 10 {
 		return "XXXXXXXXXX"
 	}
-	return s[:2] + "XXXXXX" + s[8:]
+	return LogSafe(s[:2] + "XXXXXX" + s[8:])
 }
 
 // Preferences are the three "Your vibe" questions in Profile (Figma 3805:30339 to 3805:31945), each answered yes or

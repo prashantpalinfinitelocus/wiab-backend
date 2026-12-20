@@ -4,7 +4,7 @@ FROM node:22-alpine
 RUN apk add --no-cache python3 make g++ vips-dev
 WORKDIR /srv/app
 ENV HOME=/home/node STRAPI_TELEMETRY_DISABLED=true
-COPY package.json package-lock.json ./
+COPY package.json package-lock.json .npmrc ./
 # devDependencies are not needed by Strapi itself, but the admin build wants the full tree.
 RUN npm install --no-audit --no-fund
 COPY . .

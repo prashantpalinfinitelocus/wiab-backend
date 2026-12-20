@@ -117,7 +117,7 @@ func (m Mobile) MaskedIntl() string {
 	if len(s) != 10 {
 		return "+91-XXXXXXXXXX"
 	}
-	return "+91-XXXXXX" + s[6:]
+	return LogSafe("+91-XXXXXX" + s[6:])
 }
 
 // Referral is one friend's number sent an invite by a referrer. A number can be referred once, by anyone.

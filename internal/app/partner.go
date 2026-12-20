@@ -66,7 +66,7 @@ func (s *PartnerService) Login(ctx context.Context, userID string, partnerID dom
 	if err != nil {
 		return "", err
 	}
-	slog.InfoContext(ctx, "partner sign-in started", "partner", partnerID, "mobile", u.Mobile.Masked())
+	slog.InfoContext(ctx, "partner sign-in started", "partner", domain.LogSafe(string(partnerID)), "mobile", u.Mobile.Masked())
 	return redirect, nil
 }
 

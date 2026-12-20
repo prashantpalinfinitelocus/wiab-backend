@@ -1,0 +1,68 @@
+name: StackHawk DAST
+
+on:
+  push:
+    branches: ["main"]
+  schedule:
+    - cron: "0 3 * * 2" # Tuesdays 03:00 UTC
+  workflow_dispatch:
+
+jobs:
+  dast:
+    name: DAST scan (stackhawk.yml)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      # Throwaway secrets for a throwaway stack that only lives for this job. The request limits are raised so the
+      # scanner's thousands of requests are not answered with 429 (production keeps the defaults).
+      - name: Create test environment file
+        run: |
+          {
+            echo "APP_ENV=development"
+            echo "DB_PASSWORD=$(openssl rand -hex 12)"
+            echo "JWT_SECRET_KEY=$(openssl rand -hex 32)"
+            echo "GAME_DAY_SECRET=$(openssl rand -hex 32)"
+            echo "OTP_PEPPER=$(openssl rand -hex 16)"
+            echo "OTP_PROVIDER=log"
+            echo "CAPTCHA_PROVIDER=none"
+            echo "RATE_GLOBAL_PER_IP=1000000/1m"
+            echo "RATE_OTP_PER_IP=1000000/1m"
+            echo "RATE_VERIFY_PER_IP=1000000/1m"
+            echo "RATE_GAME_START_PER_USER=1000000/1m"
+            echo "RATE_GAME_SYNC_PER_USER=1000000/1m"
+            echo "RATE_READS_PER_USER=1000000/1m"
+          } > .env
+
+      - name: Start the stack
+        run: |
+          docker compose up --build -d db api
+          for i in $(seq 1 40); do
+            curl -fsS http://localhost:8130/healthz >/dev/null && break || sleep 3
+          done
+          curl -fsS http://localhost:8130/readyz >/dev/null
+
+      - name: Show the API log
+        if: failure()
+        run: docker compose logs api
+
+      - name: Run the StackHawk scan
+        env:
+          HAWK_API_KEY: ${{ secrets.HAWK_API_KEY }}
+          APP_ENV: CI
+          APP_ID: ${{ vars.HAWK_APP_ID }}
+          COMMIT_SHA: ${{ github.sha }}
+          BRANCH_NAME: ${{ github.ref_name }}
+        run: |
+          timeout -s TERM 1200 docker run --rm --network host \
+            -v "$PWD:/hawk:rw" \
+            -e API_KEY="$HAWK_API_KEY" \
+            -e APP_ID -e APP_ENV -e COMMIT_SHA -e BRANCH_NAME \
+            stackhawk/hawkscan stackhawk.yml
+
+      - name: Stop the stack
+        if: always()
+        run: docker compose down -v

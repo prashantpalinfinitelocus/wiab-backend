@@ -3,9 +3,10 @@ package domain
 import (
 	"crypto/hmac"
 	"crypto/sha256"
+	"encoding/binary"
 	"encoding/hex"
 	"math"
-	"math/rand/v2"
+	"math/rand/v2" // nosemgrep: go.lang.security.audit.crypto.math_random.math-random-used -- seeded, replayable gameplay layout, not a secret
 	"sort"
 )
 
@@ -83,7 +84,7 @@ const bubbleIDBytes = 10
 // BuildSchedule lays out the bubbles for a run of the day's set.
 func BuildSchedule(seed []byte, set *CardSet, r GameRules) *Schedule {
 	sum := sha256.Sum256(seed)
-	rng := rand.New(rand.NewChaCha8(sum))
+	rng := rand.New(rand.NewChaCha8(sum)) // #nosec G404 -- deterministic layout replayed from the run's seed, not a secret // nosemgrep: go.lang.security.audit.crypto.math_random.math-random-used
 	s := &Schedule{Set: set, byID: map[string]int{}}
 	for i := range set.Cards {
 		s.Bubbles = spawnCard(rng, seed, &set.Cards[i], r, s.Bubbles)
@@ -351,7 +352,7 @@ func exitAt(b Bubble, c *Card, flipAt int) (int, bool) {
 
 func bubbleID(seed []byte, i int) string {
 	mac := hmac.New(sha256.New, seed)
-	mac.Write([]byte{'b', byte(i >> 24), byte(i >> 16), byte(i >> 8), byte(i)})
+	mac.Write(binary.BigEndian.AppendUint32([]byte{'b'}, uint32(i))) // #nosec G115 -- i is a small bubble index
 	return hex.EncodeToString(mac.Sum(nil)[:bubbleIDBytes])
 }
 

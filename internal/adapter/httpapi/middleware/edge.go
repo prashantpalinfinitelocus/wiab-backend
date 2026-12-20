@@ -5,6 +5,8 @@ import (
 	"strings"
 
 	"github.com/gin-gonic/gin"
+
+	"github.com/Infinite-Locus-Product/wiab-be/internal/domain"
 )
 
 const clientIPKey = "client_ip"
@@ -13,9 +15,9 @@ const clientIPKey = "client_ip"
 // else Gin's view (which honours X-Forwarded-For only from TRUSTED_PROXIES).
 func ClientIP(c *gin.Context) string {
 	if v := c.GetString(clientIPKey); v != "" {
-		return v
+		return domain.LogSafe(v)
 	}
-	return c.ClientIP()
+	return domain.LogSafe(c.ClientIP())
 }
 
 // EdgeIP reads the load balancer's client-IP header. Enable it only behind a proxy that overwrites the header,

@@ -36,7 +36,7 @@ func (d *Disk) Put(_ context.Context, key string, data []byte, _ string) error {
 	}
 	defer os.Remove(tmp.Name()) // no-op after the rename
 	if _, err := tmp.Write(data); err != nil {
-		tmp.Close()
+		_ = tmp.Close()
 		return fmt.Errorf("write %s: %w", key, err)
 	}
 	if err := tmp.Close(); err != nil {
