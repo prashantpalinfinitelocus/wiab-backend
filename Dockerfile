@@ -6,7 +6,7 @@ RUN go mod download
 COPY . .
 RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o /out/app ./cmd/api
 
-FROM alpine:3.20
+FROM alpine:3.24
 RUN apk add --no-cache ca-certificates tzdata && addgroup -S app && adduser -S app -G app \
 	&& mkdir -p /data/uploads && chown app:app /data/uploads && chmod 700 /data/uploads
 WORKDIR /app
