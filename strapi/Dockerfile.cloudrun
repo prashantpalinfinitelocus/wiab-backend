@@ -1,6 +1,6 @@
 # Strapi for Cloud Run (dev, test, prod). Production mode: the admin is prebuilt and the Content-Type Builder is off, so content
 # types change only through git. Uploads go to Cloud Storage (GCS_BUCKET_NAME), never the container's disk.
-FROM node:22-alpine
+FROM node:25-alpine
 RUN apk add --no-cache python3 make g++ vips-dev
 WORKDIR /srv/app
 ENV HOME=/home/node STRAPI_TELEMETRY_DISABLED=true
