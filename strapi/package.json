@@ -17,7 +17,7 @@
     "better-sqlite3": "11.10.0",
     "pg": "8.13.1",
     "react": "^18.0.0",
-    "react-dom": "^18.0.0",
+    "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.3",
     "styled-components": "^6.0.0"
   },
